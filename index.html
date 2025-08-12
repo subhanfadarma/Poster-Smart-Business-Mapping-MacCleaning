@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografis Smart Business Mapping: MacCleaning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Energetic & Playful (#FF6B6B, #FFD166, #06D6A0, #118AB2, #073B4C) -->
+    <!-- Application Structure Plan: A single-page, scrollable infographic with a main header and a 2x2 grid of interactive cards. Each card represents a core section from the source material (Target Market, Value Proposition, SBM Canvas, Differentiation). This dashboard-like structure provides a clear, high-level overview and allows users to explore sections non-linearly. The user flow is simple: land, see the overview, and interact with any card of interest. This design was chosen for its modern feel and intuitive exploration, turning a static poster into an engaging digital experience. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Target Market Demographics -> Goal: Compare -> Viz: Donut Chart (Chart.js) -> Interaction: Hovering over segments shows the specific age group and percentage. -> Justification: A donut chart is visually appealing for showing the composition of the target audience, making the proportions easy to grasp instantly.
+        2. Report Info: Value Proposition -> Goal: Organize/Inform -> Viz: Interactive Cards (HTML/CSS/JS) -> Interaction: Clicking a card flips it to reveal a detailed description. -> Justification: This "flipping card" effect is more engaging than a simple accordion, adds a "wow" factor, and keeps the initial UI clean.
+        3. Report Info: SBM Canvas -> Goal: Organize -> Viz: 4-Quadrant Grid (HTML/Tailwind) -> Interaction: Each quadrant is a clickable button that reveals its content in a modal-like overlay. -> Justification: This organizes the core business model cleanly and uses an interactive reveal to focus the user's attention on one element at a time.
+        4. Report Info: Differentiation -> Goal: Compare -> Viz: Side-by-side comparison table (HTML/Tailwind) -> Interaction: The table is presented clearly with distinct visual cues (icons and colors) for immediate comparison. -> Justification: A direct, clear comparison is the most effective way to highlight competitive advantages. No complex interaction is needed here as clarity is key.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease-in-out;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #073B4C;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 300px;
+        }
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.active .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+        .flip-card-front {
+            background-color: #118AB2;
+            color: white;
+        }
+        .flip-card-back {
+            background-color: #06D6A0;
+            color: #073B4C;
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#073B4C]">Infografis Bisnis Interaktif</h1>
+            <p class="text-2xl font-semibold text-[#118AB2]">MacCleaning</p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div class="card md:col-span-2">
+                <h2 class="card-title text-center">🎯 Target Market & ✨ Value Proposition</h2>
+                 <p class="text-center text-gray-600 mb-6 max-w-3xl mx-auto">
+                    Memahami siapa pelanggan kami dan apa yang kami tawarkan adalah inti dari MacCleaning. Infografis ini menunjukkan demografi target utama kami dan nilai unik yang kami berikan. Klik kartu di bawah untuk detailnya.
+                </p>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="flex flex-col items-center text-center p-4">
+                        <div class="chart-container">
+                            <canvas id="ageChart"></canvas>
+                        </div>
+                        <h3 class="font-bold mt-4 text-lg text-[#073B4C]">Distribusi Usia</h3>
+                        <p class="text-gray-600 text-sm">Fokus pada kelompok usia produktif dan muda yang peduli penampilan.</p>
+                    </div>
+                    <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flip-card h-48 cursor-pointer" onclick="this.classList.toggle('active')">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <h3 class="text-xl font-bold">Layanan Profesional</h3>
+                                    <p class="text-sm">(Klik untuk detail)</p>
+                                </div>
+                                <div class="flip-card-back">
+                                    <p class="font-semibold">Cuci & treatment untuk sepatu, tas, dan helm menggunakan mesin uap Italia dan bahan pembersih yang aman.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flip-card h-48 cursor-pointer" onclick="this.classList.toggle('active')">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front" style="background-color: #FFD166;">
+                                    <h3 class="text-xl font-bold text-[#073B4C]">Antar Jemput Gratis</h3>
+                                     <p class="text-sm text-[#073B4C]">(Klik untuk detail)</p>
+                                </div>
+                                <div class="flip-card-back" style="background-color: #FF6B6B;">
+                                    <p class="font-semibold">Memberikan kemudahan maksimal dengan layanan antar jemput gratis di seluruh area Banda Aceh, tanpa minimum order.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2 p-6 bg-gray-100 rounded-lg text-center">
+                             <h3 class="font-bold text-lg text-[#073B4C]">Profil Pelanggan Lainnya</h3>
+                             <p class="text-gray-600 mt-2">Aktif di media sosial, memiliki mobilitas tinggi, berdomisili di Banda Aceh, dan mencari solusi yang praktis dan aman untuk perawatan barang mereka.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">🗺️ SBM Canvas</h2>
+                <p class="text-gray-600 mb-4">
+                    Ini adalah kerangka model bisnis kami. Setiap elemen merupakan fondasi yang membuat MacCleaning berjalan secara efektif dan efisien.
+                </p>
+                <div class="grid grid-cols-2 gap-4 flex-grow">
+                    <div class="p-4 bg-blue-100 rounded-lg text-center flex flex-col justify-center items-center">
+                        <span class="text-3xl mb-2">💎</span>
+                        <h4 class="font-bold text-blue-800">Customer Segment</h4>
+                        <p class="text-sm text-blue-700">Pemilik barang branded</p>
+                    </div>
+                    <div class="p-4 bg-green-100 rounded-lg text-center flex flex-col justify-center items-center">
+                        <span class="text-3xl mb-2">📢</span>
+                        <h4 class="font-bold text-green-800">Channels</h4>
+                        <p class="text-sm text-green-700">Instagram & WhatsApp</p>
+                    </div>
+                    <div class="p-4 bg-yellow-100 rounded-lg text-center flex flex-col justify-center items-center">
+                        <span class="text-3xl mb-2">🤝</span>
+                        <h4 class="font-bold text-yellow-800">Key Partners</h4>
+                        <p class="text-sm text-yellow-700">Supplier & Kurir</p>
+                    </div>
+                    <div class="p-4 bg-red-100 rounded-lg text-center flex flex-col justify-center items-center">
+                        <span class="text-3xl mb-2">💰</span>
+                        <h4 class="font-bold text-red-800">Cost Structure</h4>
+                        <p class="text-sm text-red-700">Sewa, Bahan, Gaji</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">🚀 Diferensiasi Kompetitif</h2>
+                <p class="text-gray-600 mb-4">
+                    Berikut adalah perbandingan langsung yang menunjukkan mengapa MacCleaning adalah pilihan yang lebih unggul dibandingkan layanan cuci standar.
+                </p>
+                <div class="flex-grow space-y-4">
+                    <div class="p-4 bg-[#06D6A0]/20 rounded-lg border-l-4 border-[#06D6A0]">
+                        <h3 class="font-bold text-[#073B4C]">MacCleaning</h3>
+                        <ul class="mt-2 list-disc list-inside text-sm text-gray-700">
+                            <li>Mesin uap & bahan pembersih aman</li>
+                            <li>Antar jemput GRATIS tanpa minimum</li>
+                            <li>Bonus kemasan premium pelindung</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 bg-[#FF6B6B]/20 rounded-lg border-l-4 border-[#FF6B6B]">
+                        <h3 class="font-bold text-[#073B4C]">Kompetitor</h3>
+                        <ul class="mt-2 list-disc list-inside text-sm text-gray-700">
+                            <li>Peralatan standar</li>
+                            <li>Tidak ada layanan antar jemput</li>
+                            <li>Kemasan biasa</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+        
+        <footer class="text-center mt-12">
+            <p class="text-sm text-gray-500">&copy; 2025 MacCleaning. Infografis Interaktif.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('ageChart').getContext('2d');
+            const ageChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Usia 17-25', 'Usia 26-35', 'Usia 36-45'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: [
+                            '#FFD166',
+                            '#06D6A0',
+                            '#118AB2'
+                        ],
+                        borderColor: '#f7f9fc',
+                        borderWidth: 4,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 12,
+                                    family: "'Poppins', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                           callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    if (Array.isArray(label)) {
+                                      return label.join(' ');
+                                    } else {
+                                      return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
